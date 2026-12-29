@@ -39,6 +39,8 @@ input.free{width:100%}
 table.g{border-collapse:collapse;width:100%}
 table.g td,table.g th{padding:3px 6px;font-size:13px;text-align:left;border-bottom:1px solid #f0f1f3}
 table.g th{color:var(--sub);font-weight:500}
+.notebox{border-top:1px dashed var(--line);padding-top:8px;margin-top:4px}
+.notebtn{border:0;background:none;color:var(--sub);font-size:12px;cursor:pointer;padding:2px 0;text-decoration:underline}
 .btn{border:1px solid var(--acc);background:#fff;color:var(--acc);border-radius:6px;padding:5px 10px;font-size:13px;cursor:pointer}
 .btn.pri{background:var(--acc);color:#fff}
 .total{font-weight:700;color:var(--acc)}
@@ -91,13 +93,12 @@ const DOMS = {ortho:'運動器（整形）', cva:'脳血管', resp:'呼吸器', 
 // ===== 項目定義 =====
 // part: H=基本情報 S O A P / dom: 'all' or 疾患区分
 const SECTIONS = [
- {id:'basic',title:'基本情報',part:'H',dom:['all'],join:true,fields:[
+ {id:'basic',title:'基本情報',part:'H',dom:['all'],join:true,noNote:true,fields:[
   {k:'date',type:'date',label:'評価日',noOut:true},
   {k:'ins_t',type:'sel',label:'保険区分',opts:['介護保険','医療保険']},
  ]},
  {id:'hope',title:'主訴・希望（Hope）',part:'S',dom:['all'],fields:[
   {k:'hope',type:'chk',label:'主訴・希望',opts:['歩けるようになりたい','痛みを減らしたい','自宅に帰りたい','トイレを自分でしたい','家事をしたい','仕事に戻りたい','趣味を続けたい','息切れを減らしたい','家族の介護負担を減らしたい']},
-  {k:'hope_f',type:'text',label:'補足',note:'任意'},
  ]},
  {id:'risk',title:'リスク・全身状態',part:'O',dom:['all'],fields:[
   {k:'vit',type:'nums',label:'バイタル（安静時）',items:[{k:'bp1',label:'血圧',unit:'/'},{k:'bp2',label:'',unit:'mmHg'},{k:'hr',label:'脈拍',unit:'bpm'},{k:'spo2',label:'SpO2',unit:'%'},{k:'bt',label:'体温',unit:'℃'}],
@@ -217,7 +218,6 @@ const SECTIONS = [
  {id:'prob',title:'問題点・統合と解釈',part:'A',dom:['all'],fields:[
   {k:'p_fn',type:'chk',label:'機能障害',opts:['疼痛','関節可動域制限','筋力低下','麻痺','感覚障害','バランス低下','持久力低下','呼吸困難','高次脳機能障害','認知機能低下']},
   {k:'p_act',type:'chk',label:'活動・参加',opts:['基本動作の介助','屋内移動の不安定','ADL低下','IADL低下','転倒リスク','住環境の問題','介護負担','閉じこもり','社会参加の制限']},
-  {k:'p_f',type:'text',label:'解釈（補足）',note:'任意'},
  ]},
  {id:'goal',title:'目標・プログラム',part:'P',dom:['all'],fields:[
   {k:'st_p',type:'sel',label:'短期目標の期間',opts:['1か月','2か月','3か月'],noOut:true},
@@ -330,6 +330,7 @@ function update(){
     SECTIONS.filter(s => s.part === p && visSec(s)).forEach(s => {
       const sl = [];
       s.fields.filter(visF).forEach(f => { if (f.noOut) return; const t = txt(f); if (t) sl.push(s.join ? t : `${f.label}：${t}`); });
+      if (!s.noNote && has(V[noteKey(s)])) sl.push(`補足：${V[noteKey(s)]}`);
       if (!sl.length) return;
       if (s.join) { lines.push(' ' + sl.join('／')); return; }
       if (p === 'O') lines.push(`◇${s.short || s.title}`);
@@ -344,11 +345,27 @@ function update(){
 // 自由記載に個人を特定しうる情報が入っていないかを簡易チェック
 const PII = /(様|さん|氏|くん|ちゃん)|\d{5,}|\d{2,4}-\d{2,4}-\d{3,4}|(明治|大正|昭和|平成|令和)\s*\d+\s*年/;
 function checkPII(){
-  const bad = SECTIONS.flatMap(s => s.fields).filter(f => f.type === 'text' && PII.test(V[f.k] || '') ).map(f => f.label);
+  const bad = [
+    ...SECTIONS.flatMap(s => s.fields).filter(f => f.type === 'text' && PII.test(V[f.k] || '')).map(f => f.label),
+    ...SECTIONS.filter(s => PII.test(V[noteKey(s)] || '')).map(s => `${s.title}の補足`),
+  ];
   const w = $('warn');
   if (bad.length) { w.style.display = 'block'; w.textContent = `「${bad.join('、')}」に氏名・ID・生年月日などが含まれている可能性があります。削除してください。`; }
   else w.style.display = 'none';
   return bad.length === 0;
+}
+
+// 大項目ごとの補足（必要なときだけ開く）
+const noteKey = s => 'note.' + s.id;
+function noteEl(s){
+  const k = noteKey(s), box = el('div', 'notebox');
+  const bt = el('button', 'notebtn'); bt.type = 'button'; bt.textContent = `＋「${s.title}」の補足`;
+  const inp = mkInp(k, 'text', '補足（個人名・IDは書かない）'); inp.className = 'free'; inp.style.width = '100%';
+  const lb = el('div', 'flabel'); lb.textContent = '補足';
+  const open = () => { bt.remove(); box.append(lb, inp); };
+  bt.onclick = () => { open(); inp.focus(); };
+  box.appendChild(bt); if (has(V[k])) open();
+  return box;
 }
 
 function render(){
@@ -356,6 +373,7 @@ function render(){
   SECTIONS.filter(visSec).forEach(s => {
     const c = el('section', 'card'), h = el('h2'); h.textContent = s.title; c.appendChild(h);
     s.fields.filter(visF).forEach(f => c.appendChild(fieldEl(f)));
+    if (!s.noNote) c.appendChild(noteEl(s));
     box.appendChild(c);
   });
   update();
@@ -365,7 +383,7 @@ $('copyBtn').onclick = async () => {
   if (!checkPII() && !confirm('個人を特定しうる情報が含まれている可能性があります。このままコピーしますか？')) return;
   const t = $('out').value;
   try { await navigator.clipboard.writeText(t); } catch { $('out').select(); document.execCommand('copy'); }
-  $('msg').textContent = 'コピーしました。電子カルテに貼り付けてください。';
+  $('msg').textContent = 'コピーしました。カイポケに貼り付けてください。';
   setTimeout(() => $('msg').textContent = '', 3000);
 };
 $('resetBtn').onclick = () => { if (confirm('入力内容をすべて消しますか？')) { V = {date: today()}; render(); } };
