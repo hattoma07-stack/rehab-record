@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- 外部との通信を一切禁止する（入力内容がどこにも送られないことをブラウザの仕組みで保証） -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
 <title>訪問リハ 初回評価 入力支援（試作）</title>
 <style>
 :root{--bg:#f5f6f8;--card:#fff;--ink:#1f2933;--sub:#6b7280;--line:#e3e6ea;--acc:#2f6fb2;--accbg:#e8f0fa;--warn:#b42318;--warnbg:#fdecea}
