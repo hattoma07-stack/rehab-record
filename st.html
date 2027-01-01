@@ -129,8 +129,8 @@ const SECTIONS = [
   {k:'ins_t',type:'sel',label:'保険区分',opts:['介護保険','医療保険']},
   {k:'dx',type:'sel',label:'原因疾患（カテゴリ）',opts:['脳梗塞','脳出血','くも膜下出血','頭部外傷','パーキンソン病・関連疾患','ALSなど神経難病','認知症','頭頸部がん','誤嚥性肺炎後','廃用症候群','その他']},
  ]},
- {id:'hope',title:'主訴・希望（Hope）',part:'S',dom:['all'],fields:[
-  {k:'hope',type:'chk',label:'主訴・希望',opts:['口から食べたい','好きなものを食べたい','むせを減らしたい','話せるようになりたい','言葉が出るようになりたい','はっきり話したい','家族と会話したい','電話をしたい','字を書きたい・読みたい','物忘れを減らしたい','家族の介護負担を減らしたい']},
+ {id:'hope',title:'主訴・希望（Hope）',part:'S',dom:['all'],noNote:true,fields:[
+  {k:'hope',type:'text',label:'主訴・希望'},
  ]},
  {id:'risk',title:'リスク・全身状態',short:'リスク',part:'O',dom:['all'],fields:[
   {k:'vit',type:'nums',label:'バイタル（安静時）',items:[{k:'bp1',label:'血圧',unit:'/'},{k:'bp2',label:'',unit:'mmHg'},{k:'hr',label:'脈拍',unit:'bpm'},{k:'spo2',label:'SpO2',unit:'%'},{k:'bt',label:'体温',unit:'℃'}],
