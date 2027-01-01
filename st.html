@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- 外部との通信を一切禁止する（入力内容がどこにも送られないことをブラウザの仕組みで保証） -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>訪問リハ 初回評価 入力支援（ST版）</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#1f2933;--sub:#6b7280;--line:#e3e6ea;--acc:#2f6fb2;--accbg:#e8f0fa;--warn:#b42318;--warnbg:#fdecea}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
+header{padding:12px 20px;background:#fff;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+header h1{font-size:18px;margin:0}
+.notice{font-size:12px;color:var(--sub)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:16px;padding:16px;max-width:1400px;margin:0 auto}
+@media(max-width:980px){.layout{grid-template-columns:1fr}aside{position:static!important;height:auto!important}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 10px;padding-left:8px;border-left:4px solid var(--acc)}
+.top{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:8px 14px;font-size:14px;cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--acc);color:#fff}
+.field{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;padding:7px 0;border-top:1px dashed var(--line)}
+.field:first-of-type{border-top:0}
+@media(max-width:600px){.field{grid-template-columns:1fr}}
+.flabel{font-weight:600;font-size:13px;padding-top:6px}
+.note{font-weight:400;color:var(--sub);font-size:11px}
+.fbody{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+select,input{font:inherit;padding:5px 8px;border:1px solid #cfd4da;border-radius:6px;background:#fff}
+input[type=number]{width:76px}
+input.free{width:100%}
+.mini{display:inline-flex;align-items:center;gap:4px;font-size:13px;margin-right:6px}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid #cfd4da;border-radius:16px;padding:4px 10px;font-size:13px;cursor:pointer;user-select:none;background:#fff}
+.chip input{display:none}
+.chip.on{background:var(--accbg);border-color:var(--acc);color:var(--acc);font-weight:600}
+table.g{border-collapse:collapse;width:100%}
+table.g td,table.g th{padding:3px 6px;font-size:13px;text-align:left;border-bottom:1px solid #f0f1f3}
+table.g th{color:var(--sub);font-weight:500}
+.notebox{border-top:1px dashed var(--line);padding-top:8px;margin-top:4px}
+.notebtn{border:0;background:none;color:var(--sub);font-size:12px;cursor:pointer;padding:2px 0;text-decoration:underline}
+.btn{border:1px solid var(--acc);background:#fff;color:var(--acc);border-radius:6px;padding:5px 10px;font-size:13px;cursor:pointer}
+.btn.pri{background:var(--acc);color:#fff}
+.total{font-weight:700;color:var(--acc)}
+aside{position:sticky;top:16px;height:calc(100vh - 32px);display:flex;flex-direction:column}
+aside .card{flex:1;display:flex;flex-direction:column;margin:0}
+.outhead{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.outhead h2{flex:1;margin:0}
+#out{flex:1;width:100%;min-height:360px;font:13px/1.6 "Hiragino Sans",monospace;border:1px solid var(--line);border-radius:8px;padding:10px;resize:none;background:#fbfbfc}
+#warn{display:none;background:var(--warnbg);color:var(--warn);border-radius:6px;padding:8px 10px;font-size:13px;margin-bottom:8px}
+#msg{font-size:12px;color:var(--acc);min-height:16px}
+.domrow{display:flex;gap:6px 10px;align-items:flex-start;padding:4px 0}
+.domlab{flex:none;width:56px;font-size:12px;font-weight:600;color:var(--sub);padding-top:7px}
+/* スマホ用：画面下に固定するボタン */
+#mbar{display:none}
+@media(max-width:980px){
+  body{padding-bottom:72px}
+  #mbar{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:10;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px solid var(--line);box-shadow:0 -2px 8px rgba(0,0,0,.06)}
+  #mbar .btn{flex:1;font-size:15px;padding:10px 0}
+  #out{min-height:50vh}
+}
+@media(max-width:600px){
+  header{padding:10px 12px}
+  .layout{padding:10px 8px;gap:10px}
+  .card{padding:12px}
+  select,input{font-size:16px}
+  .chip{font-size:14px;padding:7px 12px}
+  .mini{font-size:14px}
+  #out{font-size:14px}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>訪問リハ 初回評価 入力支援（ST版）</h1>
+  <a class="notice" href="index.html">PT・OT版はこちら</a>
+  <span class="notice">氏名・住所・ID・生年月日・家族やケアマネの氏名は入力しないでください。入力内容は保存・送信されません（画面を閉じると消えます）。</span>
+</header>
+<div class="layout">
+  <main>
+    <section class="card top">
+      <div style="width:100%"><b>追加項目</b> <span class="note">複数選べます（選ばなければ共通項目のみ）</span><div id="domSeg" style="margin-top:6px"></div></div>
+    </section>
+    <div id="sections"></div>
+  </main>
+  <aside>
+    <div class="card">
+      <div class="outhead">
+        <h2>記録プレビュー</h2>
+        <button class="btn pri" id="copyBtn">コピー</button>
+        <button class="btn" id="resetBtn">クリア</button>
+      </div>
+      <div id="warn"></div>
+      <div id="msg"></div>
+      <textarea id="out" readonly></textarea>
+    </div>
+  </aside>
+  <div id="mbar">
+    <button class="btn" id="mViewBtn">記録を見る</button>
+    <button class="btn pri" id="mCopyBtn">コピー</button>
+  </div>
+</div>
+
+<script>
+// ===== 選択肢 =====
+const ABL = ['可','一部可','困難'];
+const G03 = ['0','1','2','3'];
+const F_MAIN = ['米飯','軟飯','全粥','ペースト','なし'];
+const F_SIDE = ['普通食','軟菜','刻み食','ペースト','ムース'];
+const NRS = Array.from({length:11},(_,i)=>String(i));
+const MMT = ['0','1','2','2+','3','3+','4','5'];
+const BRS = ['I','II','III','IV','V','VI'];
+const MAS = ['0','1','1+','2','3','4'];
+const SENSE = ['正常','軽度鈍麻','重度鈍麻','脱失'];
+const DOM_GROUPS = [
+  ['障害別', {swal:'摂食嚥下', aph:'失語症', dys:'構音障害・音声', hbf:'高次脳機能'}],
+  ['疾患別', {ortho:'運動器（整形）', cva:'脳血管', resp:'呼吸器', card:'心大血管（循環器）'}],
+];
+const DOMS = Object.assign({}, ...DOM_GROUPS.map(g => g[1]));
+
+
+// ===== 項目定義 =====
+// part: H=基本情報 S O A P / dom: 'all' or 障害別の区分
+const SECTIONS = [
+ {id:'basic',title:'基本情報',part:'H',dom:['all'],join:true,noNote:true,fields:[
+  {k:'date',type:'date',label:'評価日',noOut:true},
+  {k:'ins_t',type:'sel',label:'保険区分',opts:['介護保険','医療保険']},
+  {k:'dx',type:'sel',label:'原因疾患（カテゴリ）',opts:['脳梗塞','脳出血','くも膜下出血','頭部外傷','パーキンソン病・関連疾患','ALSなど神経難病','認知症','頭頸部がん','誤嚥性肺炎後','廃用症候群','その他']},
+ ]},
+ {id:'hope',title:'主訴・希望（Hope）',part:'S',dom:['all'],fields:[
+  {k:'hope',type:'chk',label:'主訴・希望',opts:['口から食べたい','好きなものを食べたい','むせを減らしたい','話せるようになりたい','言葉が出るようになりたい','はっきり話したい','家族と会話したい','電話をしたい','字を書きたい・読みたい','物忘れを減らしたい','家族の介護負担を減らしたい']},
+ ]},
+ {id:'risk',title:'リスク・全身状態',short:'リスク',part:'O',dom:['all'],fields:[
+  {k:'vit',type:'nums',label:'バイタル（安静時）',items:[{k:'bp1',label:'血圧',unit:'/'},{k:'bp2',label:'',unit:'mmHg'},{k:'hr',label:'脈拍',unit:'bpm'},{k:'spo2',label:'SpO2',unit:'%'},{k:'bt',label:'体温',unit:'℃'}],
+   fmt:()=>{const a=[];if(has(V.bp1)||has(V.bp2))a.push(`BP ${V.bp1??'-'}/${V.bp2??'-'}mmHg`);if(has(V.hr))a.push(`HR ${V.hr}bpm`);if(has(V.spo2))a.push(`SpO2 ${V.spo2}%`);if(has(V.bt))a.push(`BT ${V.bt}℃`);return a.join(' ');}},
+  {k:'jcs',type:'sel',label:'意識（JCS）',opts:['0','I-1','I-2','I-3','II-10','II-20','II-30','III-100','III-200','III-300']},
+  {k:'wtg',type:'nums',label:'体重',items:[{k:'wt_kg',label:'',unit:'kg'},{k:'wt_ch',label:'変化',opts:['変化なし','減少傾向','増加傾向']}]},
+  {k:'caution',type:'chk',label:'指示書の注意事項',opts:['食形態の指示あり','経口摂取の制限あり','とろみの指示あり','SpO2の下限あり','吸引が必要','感染対策']},
+  {k:'med_dev',type:'chk',label:'医療処置・機器',opts:['胃ろう','経鼻経管栄養','中心静脈栄養','気管切開（カニューレ）','吸引器','在宅酸素']},
+  {k:'pneu',type:'sel',label:'肺炎・発熱（過去半年）',opts:['なし','発熱あり','肺炎で入院あり']},
+  {k:'pill',type:'sel',label:'服薬の様子',opts:['問題なし','錠剤が飲みにくい','粉砕・簡易懸濁','経管から投与']},
+  {k:'hx',type:'chk',label:'既往（カテゴリ）',opts:['高血圧','糖尿病','心疾患','脳血管疾患','呼吸器疾患','認知症','パーキンソン病','特になし']},
+ ]},
+ {id:'oral',title:'口腔の状態',short:'口腔',part:'O',dom:['all'],fields:[
+  {k:'teeth',type:'sel',label:'歯・義歯',opts:['自歯で問題なし','義歯あり（適合良好）','義歯あり（不適合）','歯の欠損が多い・義歯なし']},
+  {k:'mouth',type:'chk',label:'口腔内の様子',opts:['良好','乾燥','汚れ・食物残渣','舌苔','口臭','痛み・口内炎']},
+  {k:'ocare',type:'sel',label:'口腔ケア',opts:['自分で','一部介助','全介助']},
+  {k:'dent',type:'sel',label:'歯科の受診',opts:['定期受診あり','訪問歯科あり','なし']},
+ ]},
+
+ // ---- 摂食嚥下 ----
+ {id:'swal',title:'【追加】摂食嚥下',short:'摂食嚥下',part:'O',dom:['swal'],fields:[
+  {k:'s_route',type:'sel',label:'栄養の摂り方',opts:['経口のみ','経口＋経管','経管のみ','経口＋点滴']},
+  {k:'s_fils',type:'sel',label:'摂食嚥下の段階（FILS）',opts:Array.from({length:10},(_,i)=>'Lv'+(i+1))},
+  {k:'s_form',type:'nums',label:'食形態',items:[{k:'s_main',label:'主食',opts:F_MAIN},{k:'s_side',label:'副食',opts:F_SIDE}]},
+  {k:'s_thick',type:'sel',label:'水分のとろみ',opts:['なし','薄いとろみ','中間のとろみ','濃いとろみ']},
+  {k:'s_pos',type:'sel',label:'食事の姿勢',opts:['椅子に座って','車椅子で','リクライニング60°','リクライニング45°','リクライニング30°','ベッド上']},
+  {k:'s_ind',type:'sel',label:'食事の自立度',opts:['自立','見守り','一部介助','全介助']},
+  {k:'s_time',type:'sel',label:'食事にかかる時間',opts:['30分未満','30〜45分','45分以上']},
+  {k:'s_amt',type:'sel',label:'摂取量',opts:['ほぼ全量','7割程度','5割程度','3割以下']},
+  {k:'s_test',type:'nums',label:'スクリーニング',items:[{k:'rsst',label:'RSST',unit:'回/30秒'},{k:'mwst',label:'MWST',opts:['1','2','3','4','5']},{k:'ft',label:'FT',opts:['1','2','3','4','5']}]},
+  {k:'s_aus',type:'sel',label:'頸部聴診',opts:['問題なし','異常あり']},
+  {k:'s_sign',type:'chk',label:'気になる様子',opts:['むせ','食後の湿った声','のどに残る感じ','口の中の食べ残し','食べこぼし','送り込みが悪い','飲み込みの遅れ','のどの上がりが弱い','食事中の疲れ','問題なし']},
+ ]},
+
+ // ---- 失語症 ----
+ {id:'aph',title:'【追加】失語症',short:'失語症',part:'O',dom:['aph'],fields:[
+  {k:'a_type',type:'sel',label:'タイプ',opts:['ブローカ失語','ウェルニッケ失語','全失語','健忘失語','伝導失語','超皮質性失語','分類が難しい']},
+  {k:'a_sev',type:'sel',label:'重症度',opts:['軽度','中等度','重度']},
+  {k:'a_aud',type:'nums',label:'聞いて理解する',items:[{k:'au_w',label:'単語',opts:ABL},{k:'au_s',label:'短文',opts:ABL},{k:'au_l',label:'長文',opts:ABL}]},
+  {k:'a_spk',type:'nums',label:'話す',items:[{k:'sp_f',label:'自発話',opts:ABL},{k:'sp_n',label:'呼称',opts:ABL},{k:'sp_r',label:'復唱',opts:ABL}]},
+  {k:'a_rw',type:'nums',label:'読む・書く',items:[{k:'rd',label:'読解',opts:ABL},{k:'wr',label:'書字',opts:ABL}]},
+  {k:'a_sym',type:'chk',label:'症状',opts:['言葉が出にくい（喚語困難）','言い間違い（錯語）','同じ言葉のくり返し（保続）','意味の通らない話（ジャーゴン）','迂回表現']},
+  {k:'a_test',type:'sel',label:'失語症の検査',opts:['実施済み（SLTAなど）','簡易検査のみ','未実施']},
+ ]},
+
+ // ---- 構音障害・音声 ----
+ {id:'dys',title:'【追加】構音障害・音声',short:'構音・音声',part:'O',dom:['dys'],fields:[
+  {k:'d_type',type:'sel',label:'タイプ',opts:['弛緩性','痙性','失調性','運動低下性','運動過多性','混合性','器質性','分類が難しい']},
+  {k:'d_int',type:'sel',label:'発話明瞭度',opts:['1（よくわかる）','2','3','4','5（まったくわからない）']},
+  {k:'d_rate',type:'sel',label:'話す速さ',opts:['速い','ふつう','遅い','速さが変わる']},
+  {k:'d_voice',type:'chk',label:'声の様子',opts:['かすれ声','息もれ声','声が小さい','鼻に抜ける声','声がふるえる','問題なし']},
+  {k:'d_grbas',type:'nums',label:'GRBAS評価（0〜3）',items:[{k:'grbas_g',label:'G',opts:G03},{k:'grbas_r',label:'R',opts:G03},{k:'grbas_b',label:'B',opts:G03},{k:'grbas_a',label:'A',opts:G03},{k:'grbas_s',label:'S',opts:G03}]},
+  {k:'d_mpt',type:'num',label:'最長発声持続時間',unit:'秒'},
+  {k:'d_ddk',type:'nums',label:'オーラルディアドコキネシス',items:[{k:'ddk_pa',label:'/pa/',unit:'回/秒'},{k:'ddk_ta',label:'/ta/',unit:'回/秒'},{k:'ddk_ka',label:'/ka/',unit:'回/秒'}]},
+  {k:'d_open',type:'num',label:'開口',unit:'横指'},
+  {k:'d_org',type:'chk',label:'発声発語器官の様子',opts:['口唇閉鎖不全','舌可動域低下','舌運動の拙劣・緩慢','軟口蓋挙上不全']},
+ ]},
+
+ // ---- 高次脳機能 ----
+ {id:'hbf',title:'【追加】高次脳機能',short:'高次脳機能',part:'O',dom:['hbf'],fields:[
+  {k:'h_sym',type:'chk',label:'主な症状',opts:['注意障害','記憶障害','遂行機能障害','半側空間無視','失行','失認','意欲の低下','感情の不安定','病識の低下']},
+  {k:'h_life',type:'chk',label:'生活での困りごと',opts:['薬の飲み忘れ・飲み間違い','火の消し忘れ','約束や予定を忘れる','道に迷う','お金の管理ができない','段取りよく家事ができない','同じことを何度も聞く']},
+  {k:'h_aid',type:'chk',label:'記憶の助けになる道具',opts:['カレンダー','メモ・ノート','服薬カレンダー','スマホのアラーム','使っていない']},
+ ]},
+
+ // ==== PT・OT版と同じ疾患別の追加項目 ====
+ // ---- 運動器（整形） ----
+ {id:'ortho',title:'【追加】運動器（整形）：疾患・局所評価',short:'整形評価',part:'O',dom:['ortho'],fields:[
+  {k:'o_dx',type:'sel',label:'疾患カテゴリ',opts:['大腿骨近位部骨折','変形性膝関節症','変形性股関節症','脊椎圧迫骨折','腰部脊柱管狭窄症','腱板損傷','上腕骨近位端骨折','橈骨遠位端骨折','足関節骨折','その他']},
+  {k:'o_side',type:'sel',label:'患側',opts:['右','左','両側','体幹']},
+  {k:'o_tx',type:'sel',label:'治療',opts:['保存','手術']},
+  {k:'o_op',type:'sel',label:'術式',opts:['人工骨頭置換術','骨接合術','THA','TKA','UKA','脊椎固定術','腱板修復術','プレート固定','その他']},
+  {k:'o_wb',type:'sel',label:'荷重',opts:['免荷','1/3荷重','1/2荷重','2/3荷重','全荷重','制限なし']},
+  {k:'o_pain2',type:'sel',label:'動作時痛（NRS）',opts:NRS},
+  {k:'o_local',type:'chk',label:'局所所見',opts:['腫脹','熱感','発赤','浮腫','創部問題なし','DVT徴候なし']},
+  {k:'o_rom',type:'lr',label:'ROM',note:'制限のある所だけ',unit:'°',rows:['肩屈曲','肩外転','肘屈曲','手背屈','股屈曲','股外転','膝屈曲','膝伸展','足背屈']},
+  {k:'o_mmt',type:'lr',label:'MMT',note:'低下している所だけ',kind:'sel',opts:MMT,rows:['肩屈曲','肘屈曲','握り','股屈曲','股外転','膝伸展','足背屈']},
+  {k:'o_disl',type:'sel',label:'脱臼肢位の理解',opts:['理解良好','指導が必要','該当なし']},
+ ]},
+
+ // ---- 脳血管 ----
+ {id:'cva',title:'【追加】脳血管：神経学的評価',short:'脳血管評価',part:'O',dom:['cva'],fields:[
+  {k:'c_dx',type:'sel',label:'病型',opts:['脳梗塞','脳出血','くも膜下出血','頭部外傷','その他']},
+  {k:'c_para',type:'sel',label:'麻痺側',opts:['右片麻痺','左片麻痺','両側','麻痺なし']},
+  {k:'c_brs',type:'nums',label:'Brunnstrom stage',items:[{k:'brs_u',label:'上肢',opts:BRS},{k:'brs_f',label:'手指',opts:BRS},{k:'brs_l',label:'下肢',opts:BRS}]},
+  {k:'c_mas',type:'nums',label:'筋緊張（MAS）',items:[{k:'mas_u',label:'上肢',opts:MAS},{k:'mas_l',label:'下肢',opts:MAS}]},
+  {k:'c_sense',type:'nums',label:'感覚',items:[{k:'sen_s',label:'表在',opts:SENSE},{k:'sen_d',label:'深部',opts:SENSE}]},
+  {k:'c_bal',type:'nums',label:'バランス',items:[{k:'bal_s',label:'座位',opts:['安定','やや不安定','不安定','不可']},{k:'bal_st',label:'立位',opts:['安定','やや不安定','不安定','不可']}]},
+  {k:'c_push',type:'sel',label:'プッシャー現象',opts:['なし','あり']},
+  {k:'c_hand',type:'sel',label:'麻痺手の使用',opts:['実用手','補助手','廃用手']},
+ ]},
+
+ // ---- 呼吸器 ----
+ {id:'resp',title:'【追加】呼吸器：呼吸機能評価',short:'呼吸評価',part:'O',dom:['resp'],fields:[
+  {k:'r_dx',type:'sel',label:'疾患カテゴリ',opts:['COPD','肺炎','間質性肺炎','喘息','肺がん術後','開胸・開腹術後','その他']},
+  {k:'r_o2',type:'sel',label:'在宅での呼吸療法',opts:['なし','在宅酸素（HOT）','NPPV','気管切開・在宅人工呼吸器']},
+  {k:'r_dev',type:'sel',label:'酸素機器の扱い',opts:['自分でできる','家族ができる','不十分']},
+  {k:'r_flow',type:'nums',label:'酸素流量',items:[{k:'fl_r',label:'安静',unit:'L/分'},{k:'fl_e',label:'労作',unit:'L/分'}]},
+  {k:'r_sp',type:'nums',label:'SpO2・呼吸数',items:[{k:'spo_r',label:'SpO2安静',unit:'%'},{k:'spo_e',label:'SpO2労作',unit:'%'},{k:'rr',label:'RR',unit:'回/分'}]},
+  {k:'r_mmrc',type:'sel',label:'mMRC',opts:['0','1','2','3','4']},
+  {k:'r_borg',type:'nums',label:'修正Borg',items:[{k:'bg_r',label:'安静',opts:NRS},{k:'bg_e',label:'労作後',opts:NRS}]},
+  {k:'r_pat',type:'chk',label:'呼吸パターン',opts:['正常','浅速呼吸','口すぼめ呼吸','呼吸補助筋の使用','奇異呼吸']},
+  {k:'r_snd',type:'chk',label:'呼吸音',opts:['清','減弱','副雑音あり']},
+  {k:'r_cough',type:'nums',label:'咳嗽・喀痰',items:[{k:'cg',label:'咳嗽',opts:['有効','やや弱い','不十分']},{k:'sp',label:'痰',opts:['なし','少量','多量']}]},
+  {k:'r_adl',type:'chk',label:'息切れが出るADL',opts:['更衣','入浴','排泄','歩行','階段','家事']},
+  {k:'r_bmi',type:'sel',label:'BMI',opts:['18.5未満','18.5〜25','25以上']},
+ ]},
+
+ // ---- 循環器 ----
+ {id:'card',title:'【追加】循環器：心機能・運動耐容能',short:'循環評価',part:'O',dom:['card'],fields:[
+  {k:'h_dx',type:'sel',label:'疾患カテゴリ',opts:['心不全','急性心筋梗塞','狭心症','心臓術後（CABG）','心臓術後（弁）','大血管疾患','末梢動脈疾患','その他']},
+  {k:'h_nyha',type:'sel',label:'NYHA分類',opts:['I','II','III','IV']},
+  {k:'h_ef',type:'sel',label:'LVEF',opts:['40%未満','40〜49%','50%以上','不明']},
+  {k:'h_arr',type:'sel',label:'不整脈',opts:['なし','心房細動','その他あり']},
+  {k:'h_symp',type:'chk',label:'自覚症状',opts:['胸痛','動悸','息切れ','めまい','倦怠感','なし']},
+  {k:'h_edema',type:'sel',label:'浮腫',opts:['なし','軽度','著明']},
+  {k:'h_ex',type:'nums',label:'運動前後',items:[{k:'bpr',label:'安静時BP',t:'text',ph:'120/70'},{k:'hrr',label:'HR'},{k:'bpp',label:'運動後BP',t:'text',ph:'130/75'},{k:'hrp',label:'HR'}],
+   fmt:()=>{const a=[];if(has(V.bpr)||has(V.hrr))a.push(`安静時 BP ${V.bpr??'-'} HR ${V.hrr??'-'}`);if(has(V.bpp)||has(V.hrp))a.push(`運動後 BP ${V.bpp??'-'} HR ${V.hrp??'-'}`);return a.join(' → ');}},
+  {k:'h_stop',type:'chk',label:'中止基準',opts:['該当なし','血圧上昇','脈拍上昇','不整脈の出現','症状の出現']},
+  {k:'h_range',type:'sel',label:'自宅での活動範囲',opts:['屋内のみ','家の周りまで','近所まで','制限なし']},
+  {k:'h_note',type:'sel',label:'心不全手帳・記録',opts:['毎日記録している','ときどき','していない']},
+  {k:'h_mgmt',type:'chk',label:'生活管理の理解',opts:['塩分・水分管理','体重測定','服薬管理','活動量の目安']},
+ ]},
+
+ {id:'comm',title:'コミュニケーション全般',short:'コミュニケーション',part:'O',dom:['all'],fields:[
+  {k:'c_ok',type:'sel',label:'意思疎通',opts:['良好','一部困難','困難']},
+  {k:'c_yn',type:'sel',label:'YES-NO反応',opts:['確実','不確実','困難']},
+  {k:'c_means',type:'chk',label:'主な伝達手段',opts:['話し言葉','書字','指さし・ジェスチャー','文字盤・コミュニケーションボード','意思伝達装置','表情のみ']},
+  {k:'c_hear',type:'sel',label:'聞こえ',opts:['問題なし','やや聞こえにくい','難聴あり']},
+  {k:'c_ha',type:'sel',label:'補聴器',opts:['なし','あり（使用）','あり（未使用）']},
+  {k:'c_see',type:'sel',label:'見え',opts:['問題なし','見えにくい','眼鏡で可']},
+  {k:'cogt',type:'nums',label:'認知検査',items:[{k:'hds',label:'HDS-R',unit:'/30'},{k:'mmse',label:'MMSE',unit:'/30'}]},
+  {k:'comp',type:'sel',label:'指示理解',opts:['良好','簡単な指示なら可','困難']},
+ ]},
+ {id:'life',title:'生活状況・介護',short:'生活・介護',part:'O',dom:['all'],fields:[
+  {k:'ins',type:'sel',label:'要介護度',opts:['なし','要支援1','要支援2','要介護1','要介護2','要介護3','要介護4','要介護5','申請中']},
+  {k:'live',type:'sel',label:'同居',opts:['独居','配偶者と','子の家族と','その他']},
+  {k:'cgv',type:'sel',label:'主な介護者（続柄）',opts:['なし','配偶者','子','子の配偶者','その他']},
+  {k:'meal_by',type:'chk',label:'食事の準備・介助をする人',opts:['本人','家族','ヘルパー','配食サービス']},
+  {k:'cg_load',type:'sel',label:'介護者の負担感',opts:['少ない','ややある','大きい']},
+  {k:'day',type:'sel',label:'日中の過ごし方',opts:['ほぼベッド上','居室内','屋内を移動','外出あり']},
+  {k:'talk',type:'sel',label:'会話・交流の機会',opts:['多い','家族とのみ','少ない','ほぼない']},
+  {k:'svc',type:'chk',label:'利用中のサービス',opts:['デイサービス','デイケア','ヘルパー','訪問入浴','ショートステイ','訪問診療','訪問歯科','配食']},
+  {k:'roles',type:'chk',label:'役割・趣味',opts:['家事','仕事','会話・電話','読書・新聞','書き物','歌・カラオケ','地域活動']},
+ ]},
+ {id:'prob',title:'問題点・統合と解釈',part:'A',dom:['all'],fields:[
+  {k:'p_fn',type:'chk',label:'機能障害',opts:['嚥下障害','誤嚥のリスク','低栄養・脱水のリスク','口腔衛生不良','失語','構音障害','音声障害','高次脳機能障害','認知機能低下','聴力低下']},
+  {k:'p_act',type:'chk',label:'活動・参加',opts:['経口摂取の制限','食事に時間がかかる','意思疎通の困難','会話・電話の困難','読み書きの困難','交流・外出の減少','役割の喪失','介護者の介助負担']},
+ ]},
+ {id:'goal',title:'目標・プログラム',part:'P',dom:['all'],fields:[
+  {k:'st_p',type:'sel',label:'短期目標の期間',opts:['1か月','2か月','3か月'],noOut:true},
+  {k:'st',type:'chk',label:'短期目標',opts:['誤嚥の予防','安全な食事姿勢の確立','食形態の維持・向上','口腔衛生の改善','家族が食事介助を習得','YES-NO反応の確立','簡単な会話の成立','発話明瞭度の改善','自主訓練の定着'],
+   fmt:()=>V.st?.length?(V.st_p?`（${V.st_p}）`:'')+V.st.join('、'):''},
+  {k:'lt_p',type:'sel',label:'長期目標の期間',opts:['3か月','6か月','1年'],noOut:true},
+  {k:'lt',type:'chk',label:'長期目標',opts:['経口摂取の継続','楽しみとしての経口摂取','経管から経口への移行','肺炎の予防','家族との会話','電話の使用','外出・社会参加','在宅生活の継続','介護負担の軽減'],
+   fmt:()=>V.lt?.length?(V.lt_p?`（${V.lt_p}）`:'')+V.lt.join('、'):''},
+  {k:'prog',type:'chk',label:'プログラム',opts:['間接嚥下訓練（基礎訓練）','直接嚥下訓練（摂食訓練）','口腔ケアの指導','食形態・とろみの調整','食事姿勢の調整','口腔・頸部のストレッチ','呼吸・発声訓練','構音訓練','言語訓練（聞く・話す）','言語訓練（読む・書く）','代わりの伝達手段の導入','高次脳機能訓練','自主訓練の指導','家族への食事介助・関わり方の指導']},
+  {k:'link',type:'chk',label:'連携',opts:['看護師と情報共有','ケアマネジャーへ報告','主治医へ報告','歯科・歯科衛生士と連携','管理栄養士と連携','ヘルパーへ食事介助の伝達','通所先と情報共有']},
+  {k:'ns',type:'sel',label:'看護師の訪問',opts:['看護師も定期訪問あり','看護師の訪問は評価時のみ']},
+  {k:'next',type:'chk',label:'次回の確認事項',opts:['食事場面の確認','むせ・発熱の有無','体重の変化','自主訓練の実施状況','伝達手段の使用状況','介護者の負担']},
+ ]},
+];
+
+// ===== 状態（メモリ上のみ・保存しない） =====
+let V = {};
+const doms = new Set();
+const has = x => x !== undefined && x !== null && x !== '';
+const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
+const visSec = s => (s.dom.includes('all') || s.dom.some(d => doms.has(d)));
+const visF = f => true;
+const $ = id => document.getElementById(id);
+const el = (t, c) => { const e = document.createElement(t); if (c) e.className = c; return e; };
+const set = (k, v) => { if (has(v)) V[k] = v; else delete V[k]; update(); };
+
+function mkSel(k, opts){
+  const s = el('select');
+  s.appendChild(new Option('—', ''));
+  opts.forEach(o => s.appendChild(new Option(o, o)));
+  s.value = V[k] ?? '';
+  s.onchange = () => set(k, s.value);
+  return s;
+}
+function mkInp(k, type, ph){
+  const i = el('input'); i.type = type || 'number';
+  if (i.type === 'number') i.inputMode = 'decimal';
+  if (ph) i.placeholder = ph;
+  if (i.type === 'text') i.style.width = '90px';
+  i.value = V[k] ?? '';
+  i.oninput = () => set(k, i.value.trim());
+  return i;
+}
+function mkChip(k, o){
+  const l = el('label', 'chip'), c = el('input');
+  c.type = 'checkbox'; c.checked = (V[k] || []).includes(o);
+  if (c.checked) l.classList.add('on');
+  c.onchange = () => {
+    const a = new Set(V[k] || []); c.checked ? a.add(o) : a.delete(o);
+    l.classList.toggle('on', c.checked);
+    set(k, a.size ? [...a] : undefined);
+  };
+  l.append(c, o);
+  return l;
+}
+
+function fieldEl(f){
+  const w = el('div', 'field'), lb = el('div', 'flabel'), b = el('div', 'fbody');
+  lb.textContent = f.label;
+  if (f.note) { const n = el('span', 'note'); n.textContent = ' ' + f.note; lb.appendChild(n); }
+  w.append(lb, b);
+  switch (f.type) {
+    case 'sel': b.appendChild(mkSel(f.k, f.opts)); break;
+    case 'date': b.appendChild(mkInp(f.k, 'date')); break;
+    case 'num': b.append(mkInp(f.k), f.unit || ''); break;
+    case 'text': { const i = mkInp(f.k, 'text', '個人名・IDは書かない'); i.className = 'free'; i.style.width = '100%'; b.appendChild(i); break; }
+    case 'chk': f.opts.forEach(o => b.appendChild(mkChip(f.k, o))); break;
+    case 'nums': f.items.forEach(it => {
+      const g = el('label', 'mini'); if (it.label) g.append(it.label);
+      g.appendChild(it.opts ? mkSel(it.k, it.opts) : mkInp(it.k, it.t, it.ph));
+      if (it.unit) g.append(it.unit); b.appendChild(g);
+    }); break;
+    case 'grid': {
+      const t = el('table', 'g');
+      f.rows.forEach((r, i) => { const tr = t.insertRow(); tr.insertCell().textContent = r; tr.insertCell().appendChild(mkSel(`${f.k}.${i}`, f.opts)); });
+      b.appendChild(t);
+      if (f.bulk) { const bt = el('button', 'btn'); bt.textContent = `すべて「${f.bulk}」にする`; bt.onclick = () => { f.rows.forEach((_, i) => V[`${f.k}.${i}`] = f.bulk); render(); }; b.appendChild(bt); }
+      break;
+    }
+    case 'lr': {
+      const t = el('table', 'g'); t.innerHTML = '<tr><th>部位</th><th>右</th><th>左</th></tr>';
+      f.rows.forEach((r, i) => { const tr = t.insertRow(); tr.insertCell().textContent = r;
+        ['R', 'L'].forEach(s => { const k = `${f.k}.${i}.${s}`; tr.insertCell().appendChild(f.kind === 'sel' ? mkSel(k, f.opts) : mkInp(k)); }); });
+      b.appendChild(t); break;
+    }
+  }
+  return w;
+}
+
+function txt(f){
+  if (f.fmt) return f.fmt();
+  const v = V[f.k];
+  switch (f.type) {
+    case 'sel': case 'text': return has(v) ? v : '';
+    case 'num': return has(v) ? v + (f.unit || '') : '';
+    case 'chk': return v?.length ? v.join('、') : '';
+    case 'nums': return f.items.filter(it => has(V[it.k])).map(it => `${it.label}${it.label ? ' ' : ''}${V[it.k]}${it.unit || ''}`).join(' ');
+    case 'grid': return f.rows.map((r, i) => has(V[`${f.k}.${i}`]) ? `${r} ${V[`${f.k}.${i}`]}` : '').filter(Boolean).join('／');
+    case 'lr': return f.rows.map((r, i) => { const R = V[`${f.k}.${i}.R`], L = V[`${f.k}.${i}.L`];
+      return has(R) || has(L) ? `${r} 右${has(R) ? R : '-'}/左${has(L) ? L : '-'}${f.unit || ''}` : ''; }).filter(Boolean).join('、');
+  }
+  return '';
+}
+
+function update(){
+  const PARTS = {H:'■基本情報', S:'■S（主訴・希望）', O:'■O（評価）', A:'■A（問題点・解釈）', P:'■P（目標・プログラム）'};
+  const L = [`【初回訪問評価（ST）】${V.date || ''}　${doms.size ? [...doms].map(d => DOMS[d]).join('・') : '共通項目'}`];
+  for (const p of Object.keys(PARTS)) {
+    const lines = [];
+    SECTIONS.filter(s => s.part === p && visSec(s)).forEach(s => {
+      const sl = [];
+      s.fields.filter(visF).forEach(f => { if (f.noOut) return; const t = txt(f); if (t) sl.push(s.join ? t : `${f.label}：${t}`); });
+      if (!s.noNote && has(V[noteKey(s)])) sl.push(`補足：${V[noteKey(s)]}`);
+      if (!sl.length) return;
+      if (s.join) { lines.push(' ' + sl.join('／')); return; }
+      if (p === 'O') lines.push(`◇${s.short || s.title}`);
+      lines.push(...sl.map(x => ' ' + x));
+    });
+    if (lines.length) L.push(PARTS[p], ...lines);
+  }
+  $('out').value = L.join('\n');
+  checkPII();
+}
+
+// 自由記載に個人を特定しうる情報が入っていないかを簡易チェック
+const PII = /(様|さん|氏|くん|ちゃん)|\d{5,}|\d{2,4}-\d{2,4}-\d{3,4}|(明治|大正|昭和|平成|令和)\s*\d+\s*年/;
+function checkPII(){
+  const bad = [
+    ...SECTIONS.flatMap(s => s.fields).filter(f => f.type === 'text' && PII.test(V[f.k] || '')).map(f => f.label),
+    ...SECTIONS.filter(s => PII.test(V[noteKey(s)] || '')).map(s => `${s.title}の補足`),
+  ];
+  const w = $('warn');
+  if (bad.length) { w.style.display = 'block'; w.textContent = `「${bad.join('、')}」に氏名・ID・生年月日などが含まれている可能性があります。削除してください。`; }
+  else w.style.display = 'none';
+  return bad.length === 0;
+}
+
+// 大項目ごとの補足（必要なときだけ開く）
+const noteKey = s => 'note.' + s.id;
+function noteEl(s){
+  const k = noteKey(s), box = el('div', 'notebox');
+  const bt = el('button', 'notebtn'); bt.type = 'button'; bt.textContent = `＋「${s.title}」の補足`;
+  const inp = mkInp(k, 'text', '補足（個人名・IDは書かない）'); inp.className = 'free'; inp.style.width = '100%';
+  const lb = el('div', 'flabel'); lb.textContent = '補足';
+  const open = () => { bt.remove(); box.append(lb, inp); };
+  bt.onclick = () => { open(); inp.focus(); };
+  box.appendChild(bt); if (has(V[k])) open();
+  return box;
+}
+
+function render(){
+  const box = $('sections'); box.innerHTML = '';
+  SECTIONS.filter(visSec).forEach(s => {
+    const c = el('section', 'card'), h = el('h2'); h.textContent = s.title; c.appendChild(h);
+    s.fields.filter(visF).forEach(f => c.appendChild(fieldEl(f)));
+    if (!s.noNote) c.appendChild(noteEl(s));
+    box.appendChild(c);
+  });
+  update();
+}
+
+$('copyBtn').onclick = async () => {
+  if (!checkPII() && !confirm('個人を特定しうる情報が含まれている可能性があります。このままコピーしますか？')) return false;
+  const t = $('out').value;
+  try { await navigator.clipboard.writeText(t); } catch { $('out').select(); document.execCommand('copy'); }
+  $('msg').textContent = 'コピーしました。カイポケに貼り付けてください。';
+  setTimeout(() => $('msg').textContent = '', 3000);
+  return true;
+};
+// スマホ用の固定ボタン
+let mViewTop = 0, asideSeen = false;
+new IntersectionObserver(es => { asideSeen = es[0].isIntersecting; $('mViewBtn').textContent = asideSeen ? '入力に戻る' : '記録を見る'; }, {threshold:0.3}).observe(document.querySelector('aside'));
+$('mViewBtn').onclick = () => {
+  if (!asideSeen) { mViewTop = scrollY; document.querySelector('aside').scrollIntoView(); }
+  else scrollTo(0, mViewTop);
+};
+$('mCopyBtn').onclick = async () => {
+  if (await $('copyBtn').onclick()) { const b = $('mCopyBtn'); b.textContent = 'コピーしました'; setTimeout(() => b.textContent = 'コピー', 2500); }
+};
+$('resetBtn').onclick = () => { if (confirm('入力内容をすべて消しますか？')) { V = {date: today()}; render(); } };
+
+V.date = today();
+(function domChips(){
+  const root = $('domSeg'); root.innerHTML = '';
+  DOM_GROUPS.forEach(([gname, items]) => {
+    const row = el('div', 'domrow'), gl = el('span', 'domlab'); gl.textContent = gname; row.appendChild(gl);
+    const box = el('span', 'fbody'); row.appendChild(box); root.appendChild(row);
+    Object.entries(items).forEach(([k, lab]) => {
+      const l = el('label', 'chip' + (doms.has(k) ? ' on' : '')), c = el('input');
+      c.type = 'checkbox'; c.checked = doms.has(k);
+      c.onchange = () => { c.checked ? doms.add(k) : doms.delete(k); l.classList.toggle('on', c.checked); render(); };
+      l.append(c, '＋' + lab); box.appendChild(l);
+    });
+  });
+})();
+render();
+</script>
+</body>
+</html>
