@@ -137,7 +137,6 @@ const SECTIONS = [
    fmt:()=>{const a=[];if(has(V.bp1)||has(V.bp2))a.push(`BP ${V.bp1??'-'}/${V.bp2??'-'}mmHg`);if(has(V.hr))a.push(`HR ${V.hr}bpm`);if(has(V.spo2))a.push(`SpO2 ${V.spo2}%`);if(has(V.bt))a.push(`BT ${V.bt}℃`);return a.join(' ');}},
   {k:'jcs',type:'sel',label:'意識（JCS）',opts:['0','I-1','I-2','I-3','II-10','II-20','II-30','III-100','III-200','III-300']},
   {k:'wtg',type:'nums',label:'体重',items:[{k:'wt_kg',label:'',unit:'kg'},{k:'wt_ch',label:'変化',opts:['変化なし','減少傾向','増加傾向']}]},
-  {k:'caution',type:'chk',label:'指示書の注意事項',opts:['食形態の指示あり','経口摂取の制限あり','とろみの指示あり','SpO2の下限あり','吸引が必要','感染対策']},
   {k:'med_dev',type:'chk',label:'医療処置・機器',opts:['胃ろう','経鼻経管栄養','中心静脈栄養','気管切開（カニューレ）','吸引器','在宅酸素']},
   {k:'pneu',type:'sel',label:'肺炎・発熱（過去半年）',opts:['なし','発熱あり','肺炎で入院あり']},
   {k:'pill',type:'sel',label:'服薬の様子',opts:['問題なし','錠剤が飲みにくい','粉砕・簡易懸濁','経管から投与']},
