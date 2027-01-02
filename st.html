@@ -161,7 +161,7 @@ const SECTIONS = [
   {k:'s_amt',type:'sel',label:'摂取量',opts:['ほぼ全量','7割程度','5割程度','3割以下']},
   {k:'s_test',type:'nums',label:'スクリーニング',items:[{k:'rsst',label:'RSST',unit:'回/30秒'},{k:'mwst',label:'MWST',opts:['1','2','3','4','5']},{k:'ft',label:'FT',opts:['1','2','3','4','5']}]},
   {k:'s_aus',type:'sel',label:'頸部聴診',opts:['問題なし','異常あり']},
-  {k:'s_sign',type:'chk',label:'気になる様子',opts:['むせ','食後の湿った声','のどに残る感じ','口の中の食べ残し','食べこぼし','送り込みが悪い','飲み込みの遅れ','のどの上がりが弱い','食事中の疲れ','問題なし']},
+  {k:'s_sign',type:'chk',label:'気になる様子',opts:['ムセ','湿性咳嗽','咽頭残留','口腔内残渣','食べこぼし','送り込み障害','嚥下までに時間を要す','喉頭挙上減弱','食事中の疲れ','問題なし']},
  ]},
 
  // ---- 失語症 ----
@@ -171,7 +171,7 @@ const SECTIONS = [
   {k:'a_aud',type:'nums',label:'聞いて理解する',items:[{k:'au_w',label:'単語',opts:ABL},{k:'au_s',label:'短文',opts:ABL},{k:'au_l',label:'長文',opts:ABL}]},
   {k:'a_spk',type:'nums',label:'話す',items:[{k:'sp_f',label:'自発話',opts:ABL},{k:'sp_n',label:'呼称',opts:ABL},{k:'sp_r',label:'復唱',opts:ABL}]},
   {k:'a_rw',type:'nums',label:'読む・書く',items:[{k:'rd',label:'読解',opts:ABL},{k:'wr',label:'書字',opts:ABL}]},
-  {k:'a_sym',type:'chk',label:'症状',opts:['言葉が出にくい（喚語困難）','言い間違い（錯語）','同じ言葉のくり返し（保続）','意味の通らない話（ジャーゴン）','迂回表現']},
+  {k:'a_sym',type:'chk',label:'症状',opts:['喚語困難','音韻性錯語','語性錯語','保続','ジャーゴン','迂言']},
   {k:'a_test',type:'sel',label:'失語症の検査',opts:['実施済み（SLTAなど）','簡易検査のみ','未実施']},
  ]},
 
@@ -258,9 +258,9 @@ const SECTIONS = [
   {k:'c_ok',type:'sel',label:'意思疎通',opts:['良好','一部困難','困難']},
   {k:'c_yn',type:'sel',label:'YES-NO反応',opts:['確実','不確実','困難']},
   {k:'c_means',type:'chk',label:'主な伝達手段',opts:['話し言葉','書字','指さし・ジェスチャー','文字盤・コミュニケーションボード','意思伝達装置','表情のみ']},
-  {k:'c_hear',type:'sel',label:'聞こえ',opts:['問題なし','やや聞こえにくい','難聴あり']},
+  {k:'c_hear',type:'sel',label:'聴覚障害（難聴）',opts:['あり','なし']},
   {k:'c_ha',type:'sel',label:'補聴器',opts:['なし','あり（使用）','あり（未使用）']},
-  {k:'c_see',type:'sel',label:'見え',opts:['問題なし','見えにくい','眼鏡で可']},
+  {k:'c_see',type:'sel',label:'視野障害（視力低下）',opts:['あり','なし']},
   {k:'cogt',type:'nums',label:'認知検査',items:[{k:'hds',label:'HDS-R',unit:'/30'},{k:'mmse',label:'MMSE',unit:'/30'}]},
   {k:'comp',type:'sel',label:'指示理解',opts:['良好','簡単な指示なら可','困難']},
  ]},
@@ -280,9 +280,8 @@ const SECTIONS = [
   {k:'p_act',type:'chk',label:'活動・参加',opts:['経口摂取の制限','食事に時間がかかる','意思疎通の困難','会話・電話の困難','読み書きの困難','交流・外出の減少','役割の喪失','介護者の介助負担']},
  ]},
  {id:'goal',title:'目標・プログラム',part:'P',dom:['all'],fields:[
-  {k:'st_p',type:'sel',label:'短期目標の期間',opts:['1か月','2か月','3か月'],noOut:true},
   {k:'st',type:'chk',label:'短期目標',opts:['誤嚥の予防','安全な食事姿勢の確立','食形態の維持・向上','口腔衛生の改善','家族が食事介助を習得','YES-NO反応の確立','簡単な会話の成立','発話明瞭度の改善','自主訓練の定着'],
-   fmt:()=>V.st?.length?(V.st_p?`（${V.st_p}）`:'')+V.st.join('、'):''},
+   fmt:()=>V.st?.length?V.st.join('、'):''},
   {k:'lt_p',type:'sel',label:'長期目標の期間',opts:['3か月','6か月','1年'],noOut:true},
   {k:'lt',type:'chk',label:'長期目標',opts:['経口摂取の継続','楽しみとしての経口摂取','経管から経口への移行','肺炎の予防','家族との会話','電話の使用','外出・社会参加','在宅生活の継続','介護負担の軽減'],
    fmt:()=>V.lt?.length?(V.lt_p?`（${V.lt_p}）`:'')+V.lt.join('、'):''},
